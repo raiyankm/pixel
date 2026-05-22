@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Videography Orders Management Workbook</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Core Tailwind-like stylesheet but in Vanilla CSS -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="theme-emerald">
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="workbook-container">
+    <!-- APP HEADER -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon"><i data-lucide="aperture"></i></div>
+        <div class="logo-text">
+          <h1>PixelFerns</h1>
+          <span class="sub-logo">Videography Orders Automated Ledger</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Theme Selector -->
+        <div class="theme-selector">
+          <label for="theme-select"><i data-lucide="palette"></i> Theme:</label>
+          <select id="theme-select">
+            <option value="theme-emerald">Emerald Sheets (Classic)</option>
+            <option value="theme-dark">Slate Dark (Futuristic)</option>
+            <option value="theme-glass">Glassmorphic Light (Premium)</option>
+          </select>
+        </div>
+
+        <button id="btn-cloud-sync" class="btn-primary" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);"><i data-lucide="cloud"></i> PixelSync Share</button>
+        <button id="btn-load-demo" class="btn-secondary"><i data-lucide="database"></i> Load Demo Data</button>
+        <button id="btn-export-csv" class="btn-secondary"><i data-lucide="download"></i> Export CSV</button>
+        <button id="btn-reset" class="btn-danger"><i data-lucide="refresh-cw"></i> Reset</button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKBOOK BODY -->
+    <main class="workbook-body">
+
+      <!-- ==================== SHEET 1: EXECUTIVE DASHBOARD (FIRST!) ==================== -->
+      <section id="sheet-dashboard" class="sheet-content active-sheet">
+        <div class="sheet-header-title">
+          <i data-lucide="bar-chart-3" class="title-icon"></i>
+          <div>
+            <h2>PixelFerns Visual Executive Dashboard</h2>
+            <p>Automated visual analysis of business health, profitability, and cost breakdowns</p>
+          </div>
+        </div>
+
+        <!-- TIMEFRAME SELECTOR BAR -->
+        <div class="timeframe-bar-wrapper">
+          <div class="timeframe-bar">
+            <span class="timeframe-title"><i data-lucide="calendar-range"></i> View Timeframe:</span>
+            <div class="timeframe-buttons">
+              <button type="button" class="btn-timeframe active" data-timeframe="All">All Time</button>
+              <button type="button" class="btn-timeframe" data-timeframe="Yearly">Yearly</button>
+              <button type="button" class="btn-timeframe" data-timeframe="Monthly">Monthly</button>
+              <button type="button" class="btn-timeframe" data-timeframe="Weekly">Weekly</button>
+              <button type="button" class="btn-timeframe" data-timeframe="Daily">Daily</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI SCORECARDS GRID -->
+        <div class="kpi-grid">
+          <!-- KPI 1: Orders -->
+          <div class="kpi-card bg-gradient-blue">
+            <div class="kpi-icon"><i data-lucide="shopping-cart"></i></div>
+            <div class="kpi-value" id="kpi-orders">0</div>
+            <div class="kpi-label">Total Orders Booked</div>
+          </div>
+          <!-- KPI 2: Gross Revenue -->
+          <div class="kpi-card bg-gradient-green">
+            <div class="kpi-icon"><i data-lucide="arrow-up-right"></i></div>
+            <div class="kpi-value" id="kpi-revenue">₹0.00</div>
+            <div class="kpi-label">Gross Revenue</div>
+          </div>
+          <!-- KPI 3: Total Paid -->
+          <div class="kpi-card bg-gradient-emerald">
+            <div class="kpi-icon"><i data-lucide="check-circle"></i></div>
+            <div class="kpi-value" id="kpi-paid">₹0.00</div>
+            <div class="kpi-label">Total Cash Collected</div>
+          </div>
+          <!-- KPI 4: Outstanding Balance -->
+          <div class="kpi-card bg-gradient-orange">
+            <div class="kpi-icon"><i data-lucide="clock"></i></div>
+            <div class="kpi-value" id="kpi-balance">₹0.00</div>
+            <div class="kpi-label">Accounts Receivable</div>
+          </div>
+          <!-- KPI 5: Total Wages -->
+          <div class="kpi-card bg-gradient-violet">
+            <div class="kpi-icon"><i data-lucide="users"></i></div>
+            <div class="kpi-value" id="kpi-wages">₹0.00</div>
+            <div class="kpi-label">Total Crew Wages</div>
+          </div>
+          <!-- KPI 6: Other Expenses -->
+          <div class="kpi-card bg-gradient-pink">
+            <div class="kpi-icon"><i data-lucide="truck"></i></div>
+            <div class="kpi-value" id="kpi-expenses">₹0.00</div>
+            <div class="kpi-label">Operating Expenses</div>
+          </div>
+          <!-- KPI 7: Net Profit -->
+          <div class="kpi-card bg-gradient-teal">
+            <div class="kpi-icon"><i data-lucide="gem"></i></div>
+            <div class="kpi-value" id="kpi-profit">₹0.00</div>
+            <div class="kpi-label">Net Profit (Take Home)</div>
+          </div>
+          <!-- KPI 8: Profit Margin -->
+          <div class="kpi-card bg-gradient-indigo">
+            <div class="kpi-icon"><i data-lucide="percent"></i></div>
+            <div class="kpi-value" id="kpi-margin">0%</div>
+            <div class="kpi-label">Profit Margin Ratio</div>
+          </div>
+          <!-- KPI 9: Studio Savings (Cash Box) -->
+          <div class="kpi-card bg-gradient-amber">
+            <div class="kpi-icon"><i data-lucide="wallet"></i></div>
+            <div class="kpi-value" id="kpi-savings">₹0.00</div>
+            <div class="kpi-label">Studio Savings (Cash Box)</div>
+          </div>
+        </div>
+
+        <!-- DASHBOARD LIVE SCHEDULE & PENDING WORKS PANEL -->
+        <div class="dashboard-schedule-panel">
+          <!-- Next Shoot Highlight Card -->
+          <div class="schedule-next-card">
+            <div class="schedule-next-header">
+              <span class="schedule-badge-pulse"><span class="badge-dot"></span> Next Shoot</span>
+              <h3 id="next-shoot-client">Loading Client...</h3>
+            </div>
+            <div class="schedule-next-body">
+              <div class="schedule-meta-row">
+                <i data-lucide="map-pin"></i>
+                <span id="next-shoot-location">Loading Location...</span>
+              </div>
+              <div class="schedule-meta-row">
+                <i data-lucide="calendar"></i>
+                <span id="next-shoot-time">Loading Date...</span>
+              </div>
+              <div class="schedule-countdown" id="next-shoot-countdown">
+                --:--:-- remaining
+              </div>
+            </div>
+          </div>
+
+          <!-- Pending Works Ledger -->
+          <div class="schedule-pending-card">
+            <div class="schedule-pending-header">
+              <h3><i data-lucide="clipboard-list"></i> Active Bookings & Pending Works</h3>
+              <span class="pending-count-badge" id="pending-works-count">0 Pending</span>
+            </div>
+            <div class="compact-table-container">
+              <table class="compact-dashboard-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Client Name</th>
+                    <th>Location</th>
+                    <th>Date & Time</th>
+                    <th>Total Owed</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-pending-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHARTS GRID SECTION -->
+        <div class="charts-grid">
+          <!-- Chart 1: Revenue vs Costs vs Profit -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Revenue, Costs & Net Profit</h3>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-rev-costs-profit"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Order Status distribution -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Order Status Breakdown</h3>
+            </div>
+            <div class="chart-wrapper-small">
+              <canvas id="chart-status-dist"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Cost Distribution -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>All Operational Costs Distribution</h3>
+            </div>
+            <div class="chart-wrapper-small">
+              <canvas id="chart-expenses-breakdown"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Location Revenue Comparison -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Top Photography & Shoot Locations</h3>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-location-profit"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- ==================== SHEET 2: ENTRY PAGE ==================== -->
+      <section id="sheet-entry" class="sheet-content">
+        <div class="sheet-header-title">
+          <i data-lucide="plus-circle" class="title-icon"></i>
+          <div>
+            <h2>Order Entry Workspace</h2>
+            <p>Input new orders, wages, and operating expenses to automatically update all sheets. Supports existing ID updating.</p>
+          </div>
+        </div>
+
+        <div class="entry-grid">
+          <!-- Column 1: Section 1 Order Details Form -->
+          <div class="entry-card card-primary">
+            <div class="card-header">
+              <span class="card-badge">Section 1</span>
+              <h3><i data-lucide="file-text"></i> Order Details (Upsert Mode)</h3>
+            </div>
+            
+            <form id="order-form" class="form-grid">
+              <div class="input-group full-width">
+                <label for="entry-order-no">Order Number</label>
+                <div class="input-with-action">
+                  <input type="text" id="entry-order-no" value="ORD001" readonly>
+                  <button type="button" id="btn-override-order" class="btn-icon" title="Override Order ID"><i data-lucide="edit-3"></i></button>
+                </div>
+                <span class="section-desc" style="color:var(--primary-color)">Input an existing ID to update it, or new ID to create booking.</span>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-name">Client / Event Name <span class="required">*</span></label>
+                <input type="text" id="entry-name" placeholder="e.g. Smith Wedding Shoot" required>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-place">Location / Place <span class="required">*</span></label>
+                <input type="text" id="entry-place" placeholder="e.g. Beverly Hills Hall" required>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-contact">Contact Details (Phone / Email) <span class="required">*</span></label>
+                <input type="text" id="entry-contact" placeholder="e.g. contact@email.com or +1 555" required>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-datetime">Date and Time <span class="required">*</span></label>
+                <input type="datetime-local" id="entry-datetime" required>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-amount">Total Amount (₹) <span class="required">*</span></label>
+                <div class="money-input">
+                  <span class="currency-symbol">₹</span>
+                  <input type="number" id="entry-amount" min="0" step="0.01" placeholder="0.00" required>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-paid">Paid Amount (₹) <span class="required">*</span></label>
+                <div class="money-input">
+                  <span class="currency-symbol">₹</span>
+                  <input type="number" id="entry-paid" min="0" step="0.01" placeholder="0.00" required>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-balance-display">Remaining Balance (₹)</label>
+                <div class="money-input">
+                  <span class="currency-symbol">₹</span>
+                  <input type="text" id="entry-balance-display" readonly style="font-weight:700; background:rgba(0,0,0,0.02);" placeholder="0.00">
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="entry-add-payment">Add Payment / Update Balance (₹)</label>
+                <div class="money-input">
+                  <span class="currency-symbol">₹</span>
+                  <input type="number" id="entry-add-payment" min="0" step="0.01" placeholder="0.00">
+                </div>
+              </div>
+
+              <div class="input-group full-width">
+                <label for="entry-status">Order Status</label>
+                <select id="entry-status">
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+              
+              <div class="input-group full-width">
+                <label for="entry-description">Event / Shoot Description</label>
+                <textarea id="entry-description" rows="2" placeholder="e.g. Wedding videography package B with multi-cam drone coverage..."></textarea>
+              </div>
+              
+              <!-- Section 1 Submit Button directly inside card -->
+              <div class="full-width" style="margin-top: 1rem;">
+                <button type="button" id="btn-booking-confirmed" class="btn-booking-glowing" style="width: 100%;">
+                  <i data-lucide="check-circle-2"></i>
+                  Confirm Booking (Saves Order)
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Column 2: Independent Section 2 & Section 3 Sub-Forms -->
+          <div class="entry-sub-grid">
+            
+            <!-- Section 2: Wage Table -->
+            <div class="entry-card card-secondary">
+              <div class="card-header" style="justify-content: space-between;">
+                <div style="display:flex; align-items:center; gap:0.5rem">
+                  <span class="card-badge">Section 2</span>
+                  <h3><i data-lucide="users"></i> Staff Shoot & Edit Wages</h3>
+                </div>
+              </div>
+              
+              <!-- Order Target Selection -->
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label for="wages-order-select" style="font-weight:700; color:#3b82f6;">Target Order Number</label>
+                <select id="wages-order-select" style="border-color:#3b82f6;">
+                  <!-- Dynamically populated options -->
+                </select>
+              </div>
+              
+              <div id="wages-order-date-display" class="order-date-badge" style="display: none; margin-bottom: 1rem;">
+                <i data-lucide="calendar"></i> <span>Shoot Date: --</span>
+              </div>
+
+              <div class="wages-grid-container">
+                <div class="wages-header-row">
+                  <span class="col-role">Staff Role</span>
+                  <span class="col-name">Person Name</span>
+                  <span class="col-amount">Wage (₹)</span>
+                </div>
+                
+                <!-- Videographer Row -->
+                <div class="wages-input-row" data-role="videographer">
+                  <span class="role-label"><i data-lucide="video"></i> Videographer</span>
+                  <input type="text" class="staff-name-input" placeholder="Enter Name">
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" class="staff-amount-input" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <!-- Assistant Row -->
+                <div class="wages-input-row" data-role="assistant">
+                  <span class="role-label"><i data-lucide="user-plus"></i> Assistant</span>
+                  <input type="text" class="staff-name-input" placeholder="Enter Name">
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" class="staff-amount-input" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <!-- Editor Row -->
+                <div class="wages-input-row" data-role="editor">
+                  <span class="role-label"><i data-lucide="film"></i> Editor</span>
+                  <input type="text" class="staff-name-input" placeholder="Enter Name">
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" class="staff-amount-input" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <!-- Enquiry Manager Row -->
+                <div class="wages-input-row" data-role="enquiryManager">
+                  <span class="role-label"><i data-lucide="message-square"></i> Enquiry Mgr</span>
+                  <input type="text" class="staff-name-input" placeholder="Enter Name">
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" class="staff-amount-input" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <!-- Account Manager Row -->
+                <div class="wages-input-row" data-role="accountManager">
+                  <span class="role-label"><i data-lucide="user-check"></i> Account Mgr</span>
+                  <input type="text" class="staff-name-input" placeholder="Enter Name">
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" class="staff-amount-input" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2 Independent Submit Button -->
+              <button type="button" id="btn-save-wages" class="btn-primary" style="margin-top: 1.25rem; width:100%; background:#3b82f6; box-shadow:0 3px 8px rgba(59, 130, 246, 0.25);">
+                <i data-lucide="save"></i> Save Crew Wages
+              </button>
+            </div>
+
+            <!-- Section 3: Other Expenses -->
+            <div class="entry-card card-accent">
+              <div class="card-header" style="justify-content: space-between;">
+                <div style="display:flex; align-items:center; gap:0.5rem">
+                  <span class="card-badge">Section 3</span>
+                  <h3><i data-lucide="banknote"></i> Operating Expenses</h3>
+                </div>
+              </div>
+
+              <!-- Order Target Selection -->
+              <div class="input-group" style="margin-bottom: 1rem;">
+                <label for="expenses-order-select" style="font-weight:700; color:#f59e0b;">Target Order Number</label>
+                <select id="expenses-order-select" style="border-color:#f59e0b;">
+                  <!-- Dynamically populated options -->
+                </select>
+              </div>
+              
+              <div id="expenses-order-date-display" class="order-date-badge" style="display: none; margin-bottom: 1rem;">
+                <i data-lucide="calendar"></i> <span>Shoot Date: --</span>
+              </div>
+
+              <div class="input-group full-width" style="margin-top: 0.5rem; margin-bottom: 1rem;">
+                <label for="exp-description">Expense Notes / Description</label>
+                <input type="text" id="exp-description" placeholder="e.g. Sony A7SIII body rental & toll tax vouchers">
+              </div>
+
+              <div class="expenses-input-grid">
+                <div class="input-group-compact">
+                  <label for="exp-emi"><i data-lucide="credit-card"></i> EMI</label>
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" id="exp-emi" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+                
+                <div class="input-group-compact">
+                  <label for="exp-travel"><i data-lucide="navigation"></i> Travel Cost</label>
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" id="exp-travel" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <div class="input-group-compact">
+                  <label for="exp-food"><i data-lucide="coffee"></i> Food</label>
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" id="exp-food" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <div class="input-group-compact">
+                  <label for="exp-accessories"><i data-lucide="camera"></i> Access.</label>
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" id="exp-accessories" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <div class="input-group-compact">
+                  <label for="exp-rent"><i data-lucide="key"></i> Rent</label>
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" id="exp-rent" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <div class="input-group-compact">
+                  <label for="exp-room"><i data-lucide="hotel"></i> Room</label>
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" id="exp-room" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+
+                <div class="input-group-compact">
+                  <label for="exp-other-name"><i data-lucide="tag"></i> Other Name</label>
+                  <input type="text" id="exp-other-name" class="staff-name-input" placeholder="e.g. Tips / Tolls" style="padding: 0.4rem 0.5rem; font-size: 0.85rem; height: 1.85rem; box-sizing: border-box; width: 100%;">
+                </div>
+
+                <div class="input-group-compact">
+                  <label for="exp-other-amount"><i data-lucide="banknote"></i> Other Cost</label>
+                  <div class="money-input-compact">
+                    <span class="currency-compact">₹</span>
+                    <input type="number" id="exp-other-amount" min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 3 Independent Submit Button -->
+              <button type="button" id="btn-save-expenses" class="btn-primary" style="margin-top: 1.25rem; width:100%; background:#f59e0b; box-shadow:0 3px 8px rgba(245, 158, 11, 0.25);">
+                <i data-lucide="save"></i> Save Operating Expenses
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SHEET 3: ORDERS & FINANCE ==================== -->
+      <section id="sheet-finance" class="sheet-content">
+        <div class="sheet-header-title">
+          <i data-lucide="dollar-sign" class="title-icon"></i>
+          <div>
+            <h2>Orders & Finance Ledger</h2>
+            <p>Complete ledger of orders showing automatic calculations for balance owed and net profit margins</p>
+          </div>
+        </div>
+
+        <!-- SEARCH AND FILTER BAR -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="search-finance" placeholder="Search client name, place, order ID...">
+          </div>
+          <div class="filter-controls">
+            <select id="filter-status">
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="filter-location">
+              <option value="All">All Locations</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SPREADSHEET TABLE -->
+        <div class="table-container">
+          <table class="spreadsheet-table" id="finance-table">
+            <thead>
+              <tr>
+                <th class="col-id" onclick="sortTable(0)">Order ID <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-client" onclick="sortTable(1)">Client Name <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-details" onclick="sortTable(2)">Details of Work <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-place" onclick="sortTable(3)">Location <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-contact">Contact Details</th>
+                <th class="col-date" onclick="sortTable(5)">Date & Time <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-money" onclick="sortTable(6)">Amount Total <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-money" onclick="sortTable(7)">Paid Amount <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-money" onclick="sortTable(8)">Balance <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-status" onclick="sortTable(9)">Status <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-money profit-header" onclick="sortTable(10)">Est. Profit <i data-lucide="chevrons-up-down"></i></th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="finance-table-body">
+              <!-- Dynamically populated rows -->
+            </tbody>
+            <tfoot>
+              <!-- Automatic Spreadsheet Summary Row -->
+              <tr class="summary-row">
+                <td colspan="6">Workbook Sums (Formula Row)</td>
+                <td id="sum-amount" class="col-money">₹0.00</td>
+                <td id="sum-paid" class="col-money">₹0.00</td>
+                <td id="sum-balance" class="col-money">₹0.00</td>
+                <td></td>
+                <td id="sum-profit" class="col-money">₹0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== SHEET 4: WAGES & EXPENSES ==================== -->
+      <section id="sheet-wages-expenses" class="sheet-content">
+        <div class="sheet-header-title">
+          <i data-lucide="users" class="title-icon"></i>
+          <div>
+            <h2>Wages & Operating Costs Tracking</h2>
+            <p>Detailed ledger breaking down payments to creators/managers and external operational expenses</p>
+          </div>
+        </div>
+
+        <div class="cost-tables-split">
+          <!-- Left Table: Staff Wages -->
+          <div class="cost-card">
+            <div class="cost-card-header">
+              <h3><i data-lucide="user-check"></i> Staff Wage Distribution</h3>
+            </div>
+            <div class="small-table-container">
+              <table class="spreadsheet-table" id="wages-details-table">
+                <thead>
+                  <tr>
+                    <th>Order No</th>
+                    <th>Videographer</th>
+                    <th>Assistant</th>
+                    <th>Editor</th>
+                    <th>Enquiry Mgr</th>
+                    <th>Account Mgr</th>
+                    <th>Total Wages</th>
+                  </tr>
+                </thead>
+                <tbody id="wages-details-body">
+                  <!-- Dynamically populated rows -->
+                </tbody>
+                <tfoot>
+                  <tr class="summary-row">
+                    <td>Total Paid</td>
+                    <td id="sum-wage-video">₹0.00</td>
+                    <td id="sum-wage-assist">₹0.00</td>
+                    <td id="sum-wage-edit">₹0.00</td>
+                    <td id="sum-wage-enq">₹0.00</td>
+                    <td id="sum-wage-acct">₹0.00</td>
+                    <td id="sum-wage-total" class="highlight-cost">₹0.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Table: Other Expenses -->
+          <div class="cost-card">
+            <div class="cost-card-header">
+              <h3><i data-lucide="shopping-bag"></i> Other Operating Expenses</h3>
+            </div>
+            <div class="small-table-container">
+              <table class="spreadsheet-table" id="expenses-details-table">
+                <thead>
+                  <tr>
+                    <th>Order No</th>
+                    <th>EMI</th>
+                    <th>Travel</th>
+                    <th>Food</th>
+                    <th>Accessories</th>
+                    <th>Rent</th>
+                    <th>Room</th>
+                    <th>Other Exp.</th>
+                    <th>Total Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-details-body">
+                  <!-- Dynamically populated rows -->
+                </tbody>
+                <tfoot>
+                  <tr class="summary-row">
+                    <td>Total Cost</td>
+                    <td id="sum-exp-emi">₹0.00</td>
+                    <td id="sum-exp-travel">₹0.00</td>
+                    <td id="sum-exp-food">₹0.00</td>
+                    <td id="sum-exp-access">₹0.00</td>
+                    <td id="sum-exp-rent">₹0.00</td>
+                    <td id="sum-exp-room">₹0.00</td>
+                    <td id="sum-exp-other">₹0.00</td>
+                    <td id="sum-exp-total" class="highlight-cost">₹0.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automated Staff Name-Based Aggregation Leaderboard (User Requirement) -->
+        <div class="cost-card full-width-card">
+          <div class="cost-card-header">
+            <h3><i data-lucide="award"></i> Combined Staff Wage Aggregator (Grouped by Name)</h3>
+            <p class="section-desc">Automated spreadsheet formula grouping all wages across all shoots by staff name</p>
+          </div>
+          <div class="small-table-container">
+            <table class="spreadsheet-table" id="aggregator-table">
+              <thead>
+                <tr>
+                  <th>Staff Name</th>
+                  <th>Primary Roles Played</th>
+                  <th>Shoots Assigned</th>
+                  <th>Total Earned (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="aggregator-table-body">
+                <!-- Dynamically populated grouped rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM SHEET TAB BAR SIMULATOR (REORDERED!) -->
+    <footer class="app-tabs-bar">
+      <div class="tab-scroller">
+        <button class="sheet-tab active-tab" data-sheet="sheet-dashboard">
+          <i data-lucide="bar-chart-3" class="tab-icon"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="sheet-tab" data-sheet="sheet-entry">
+          <i data-lucide="plus-circle" class="tab-icon"></i>
+          <span>Entry Page</span>
+        </button>
+        <button class="sheet-tab" data-sheet="sheet-finance">
+          <i data-lucide="dollar-sign" class="tab-icon"></i>
+          <span>Orders & Finance</span>
+        </button>
+        <button class="sheet-tab" data-sheet="sheet-wages-expenses">
+          <i data-lucide="users" class="tab-icon"></i>
+          <span>Wages & Expenses</span>
+        </button>
+      </div>
+      <div class="workbook-meta">
+        <span class="meta-item"><i data-lucide="file-spreadsheet"></i> Videography_Workbook.xlsx</span>
+        <span class="meta-item"><i data-lucide="check"></i> Ready</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRIVATE CUSTOMER RECEIPT MODAL (ONLY SECTION 1 DETAILS!) -->
+  <div id="receipt-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-logo-bar">
+        <i data-lucide="check-circle-2" class="modal-check"></i>
+      </div>
+      <h2 id="receipt-modal-title">Booking Confirmed!</h2>
+      <p class="modal-subtitle" id="receipt-modal-subtitle">Client booking record successfully generated/updated.</p>
+      
+      <div class="receipt-box" id="receipt-box-content">
+        <!-- Generated CUSTOMER-ONLY Receipt Content (No wages or expenses) -->
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-modal-print" class="btn-primary"><i data-lucide="printer"></i> Print Invoice</button>
+        <button id="btn-modal-close" class="btn-secondary">Close Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIXELSYNC SHARE & COLLABORATION MODAL PANEL -->
+  <div id="cloud-sync-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px; text-align: left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom:1.25rem;">
+        <h2 style="font-size:1.4rem; display:flex; align-items:center; gap:0.5rem; color:#0ea5e9"><i data-lucide="cloud"></i> PixelSync Share Console</h2>
+        <button type="button" id="btn-close-sync-modal" class="btn-icon" style="border:none; background:transparent;"><i data-lucide="x"></i></button>
+      </div>
+      
+      <p class="section-desc" style="font-size:0.85rem; line-height:1.4; margin-bottom:1.25rem;">
+        Sync, back up, and access your videography database across multiple devices and browsers in real-time. Link directly with Google Sheets so teammates can collaborate!
+      </p>
+
+      <div class="theme-selector" style="flex-direction:column; align-items:stretch; gap:1.25rem; width:100%;">
+        
+        <!-- OPTION 1: GOOGLE SHEETS LIVE INTEGRATION -->
+        <div style="border: 1px solid var(--border-color); border-radius:0.5rem; padding:1rem; background: rgba(16, 124, 65, 0.05);">
+          <h4 style="font-size:0.95rem; font-weight:700; color:#107c41; display:flex; align-items:center; gap:0.35rem; margin-bottom:0.5rem;">
+            <i data-lucide="file-spreadsheet"></i> 1. Live Google Sheets Integration (Recommended)
+          </h4>
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            Link your dashboard directly to a real Google Sheet. Multiple devices can synchronize instantly!
+          </p>
+          
+          <div class="input-group" style="margin-bottom: 0.75rem;">
+            <label for="sync-google-url" style="font-size:0.75rem; font-weight:700;">Google Apps Script Web App URL</label>
+            <input type="text" id="sync-google-url" placeholder="https://script.google.com/macros/s/.../exec" style="padding:0.4rem; font-size:0.8rem;">
+          </div>
+          
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" id="btn-sync-push-google" class="btn-primary" style="background:#107c41; font-size:0.75rem; padding:0.4rem 0.75rem;"><i data-lucide="upload-cloud"></i> Push to Google Sheet</button>
+            <button type="button" id="btn-sync-pull-google" class="btn-secondary" style="font-size:0.75rem; padding:0.4rem 0.75rem;"><i data-lucide="download-cloud"></i> Pull from Google Sheet</button>
+          </div>
+
+          <!-- Apps Script expander instruction -->
+          <details style="margin-top:0.75rem; font-size:0.75rem;">
+            <summary style="font-weight:700; cursor:pointer; color:#107c41;">How to set this up in 2 minutes (Click to expand)</summary>
+            <ol style="margin-left:1.25rem; margin-top:0.35rem; line-height:1.4; display:flex; flex-direction:column; gap:0.25rem;">
+              <li>Open a blank Google Sheet.</li>
+              <li>Go to <strong>Extensions</strong> -> <strong>Apps Script</strong>.</li>
+              <li>Paste the code snippet below, replacing all lines.</li>
+              <li>Click the <strong>Deploy</strong> button (top right) -> <strong>New deployment</strong>.</li>
+              <li>Select type <strong>Web App</strong>. Set "Execute as" to <strong>Me</strong> and "Who has access" to <strong>Anyone</strong>.</li>
+              <li>Click Deploy, approve permissions, copy the <strong>Web App URL</strong>, and paste it in the box above!</li>
+            </ol>
+            <div style="margin-top:0.5rem;">
+              <label style="font-size:0.7rem; font-weight:700; display:block;">Copy this Apps Script code:</label>
+              <textarea id="apps-script-code" readonly style="width:100%; height:90px; font-family:monospace; font-size:0.65rem; padding:0.25rem; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-color); resize:vertical;"></textarea>
+              <button type="button" id="btn-copy-script" class="btn-secondary" style="font-size:0.65rem; padding:0.2rem 0.5rem; margin-top:0.25rem;"><i data-lucide="copy"></i> Copy Code</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- OPTION 2: PRIVATE CLOUD GROUP KEY (JSON BIN) -->
+        <div style="border: 1px solid var(--border-color); border-radius:0.5rem; padding:1rem; background: rgba(59, 130, 246, 0.05);">
+          <h4 style="font-size:0.95rem; font-weight:700; color:#3b82f6; display:flex; align-items:center; gap:0.35rem; margin-bottom:0.5rem;">
+            <i data-lucide="key-round"></i> 2. PixelSync Serverless Group Key
+          </h4>
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            Quick sync using a shared key across devices without configuring any Google Sheet.
+          </p>
+          <div class="input-group" style="margin-bottom:0.75rem;">
+            <label for="sync-group-key" style="font-size:0.75rem; font-weight:700;">Shared Sync Group Key</label>
+            <div class="input-with-action">
+              <input type="text" id="sync-group-key" placeholder="Enter a custom group password/code" style="padding:0.4rem; font-size:0.8rem;">
+              <button type="button" id="btn-gen-group-key" class="btn-icon" style="width:2.2rem; height:2rem;" title="Generate Random Key"><i data-lucide="key"></i></button>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" id="btn-sync-push-cloud" class="btn-primary" style="background:#3b82f6; font-size:0.75rem; padding:0.4rem 0.75rem;"><i data-lucide="upload"></i> Backup to Cloud</button>
+            <button type="button" id="btn-sync-pull-cloud" class="btn-secondary" style="font-size:0.75rem; padding:0.4rem 0.75rem;"><i data-lucide="download"></i> Load from Cloud</button>
+          </div>
+        </div>
+
+        <!-- OPTION 3: MANUAL FILE TRANSFER Backup -->
+        <div style="border: 1px solid var(--border-color); border-radius:0.5rem; padding:1rem; background: rgba(245, 158, 11, 0.05);">
+          <h4 style="font-size:0.95rem; font-weight:700; color:#f59e0b; display:flex; align-items:center; gap:0.35rem; margin-bottom:0.5rem;">
+            <i data-lucide="file-json"></i> 3. Manual Workbook Backup File
+          </h4>
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            Download your raw database file to send to others via email/chat, or upload to restore.
+          </p>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <button type="button" id="btn-sync-export" class="btn-secondary" style="font-size:0.75rem; padding:0.4rem 0.75rem; border-color:#f59e0b; color:#b45309;"><i data-lucide="upload-cloud"></i> Export Backup (.json)</button>
+            <div style="position:relative; overflow:hidden; display:inline-block;">
+              <button type="button" class="btn-secondary" style="font-size:0.75rem; padding:0.4rem 0.75rem;"><i data-lucide="download-cloud"></i> Import Backup (.json)</button>
+              <input type="file" id="sync-import-file" accept=".json" style="position:absolute; font-size:100px; left:0; top:0; opacity:0; cursor:pointer;">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION GRID -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Core JavaScript orchestrator -->
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
